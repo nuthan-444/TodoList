@@ -3,4 +3,3 @@ node_modules
 text.txt
 .env.sample
 Screenshots/
-Backend-hono/wrangler.jsonc
