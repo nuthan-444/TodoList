@@ -13,6 +13,10 @@ app.get('/', (c) => {
     return c.text('hello');
 });
 
+app.get("api/health",(c) => {
+    return c.text("server is running...")
+})
+
 app.route('/api/signup', signup);
 app.route('/api/login', login);
 app.route('/api/todos', todos);
