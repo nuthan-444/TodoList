@@ -15,12 +15,10 @@
       }
     ]
   },
-  "migrations": [
-    {
-      "tag": "v1",
-      "new_classes": [
-        "MongoDBConnection"
-      ]
-    }
-  ]
+"migrations": [
+  {
+    "tag": "v1",
+    "new_sqlite_classes": ["MongoDBConnection"]
+  }
+]
 }
