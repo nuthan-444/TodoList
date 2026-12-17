@@ -1,0 +1,43 @@
+version: "3.8"
+
+services:
+  mongo:
+    image: mongo
+    ports:
+    - 27018:27017
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: admin
+      MONGO_INITDB_ROOT_PASSWORD: qwerty
+    volumes:
+      - mongo_data:/data/db
+      
+  mongo-express:
+    image: mongo-express
+    ports:
+    - 8081:8081
+    environment:
+      ME_CONFIG_MONGODB_ADMINUSERNAME: admin
+      ME_CONFIG_MONGODB_ADMINPASSWORD: qwerty
+      ME_CONFIG_MONGODB_URL: mongodb://admin:qwerty@mongo:27017/
+
+  backend:
+    image: todoappbackend:1.0
+    ports:
+    - 5000:5000
+    environment:
+      PORT: 5000
+      MONGODB_URL: mongodb://admin:qwerty@mongo:27017/TodoListApp?authSource=admin
+    depends_on:
+    - mongo
+
+  frontend:
+    image: todoappfrontend:1.0
+    ports:
+    - 5173:5173
+    environment:
+      VITE_API_BASE_URL: http://localhost:5000
+    depends_on:
+    - backend
+
+volumes:
+  mongo_data:
