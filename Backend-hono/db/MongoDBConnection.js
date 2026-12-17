@@ -5,6 +5,10 @@ import mongoose from 'mongoose';
 import User from '../models/user.js';
 import Todo from '../models/todos.js';
 
+function toPlainJson(value) {
+    return value ? JSON.parse(JSON.stringify(value)) : value;
+}
+
 export class MongoDBConnection extends DurableObject {
     constructor(ctx, env) {
         super(ctx, env);
@@ -70,7 +74,8 @@ async signup(name, email, password) {
 
 async getTodos(email) {
     await this.connect();
-    return await Todo.find({ email }).lean();
+    const todos = await Todo.find({ email }).lean();
+    return toPlainJson(todos);
 }
 
 async addTodo(data) {
@@ -82,17 +87,19 @@ async addTodo(data) {
 async updateTodo(id, data) {
     await this.connect();
 
-    return await Todo.findByIdAndUpdate(
+    const updated = await Todo.findByIdAndUpdate(
         id,
         data,
         { new: true }
     ).lean();
+    return toPlainJson(updated);
 }
 
 async deleteTodo(id) {
     await this.connect();
 
-    return await Todo.findByIdAndDelete(id).lean();
+    const deleted = await Todo.findByIdAndDelete(id).lean();
+    return toPlainJson(deleted);
 }
 
 async deleteAllTodos(email) {
