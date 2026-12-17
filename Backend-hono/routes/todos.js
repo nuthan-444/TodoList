@@ -1,15 +1,21 @@
 
 import { Hono } from 'hono';
-import Todo  from '../models/todos.js';
 
 const router = new Hono();
 
-// Fetching todos
+function getDatabase(c) {
+    const id = c.env.MONGODB_CONNECTION.idFromName('mongodb');
+    return c.env.MONGODB_CONNECTION.get(id);
+}
+
+// Fetch todos
 router.get('/', async (c) => {
-    const userEmail = c.req.query('email');
+    const email = c.req.query('email');
 
     try {
-        const todos = await Todo.find({ email: userEmail });
+        const db = getDatabase(c);
+        const todos = await db.getTodos(email);
+
         return c.json(todos);
     } catch (error) {
         console.error(error);
@@ -17,36 +23,29 @@ router.get('/', async (c) => {
     }
 });
 
-// Adding new todo
+// Add todo
 router.post('/', async (c) => {
-    const { todoTitle, todoCompleted, pinTodo, email } =
-        await c.req.json();
-
     try {
-        await Todo.create({
-            todoTitle,
-            todoCompleted,
-            pinTodo,
-            email
-        });
+        const data = await c.req.json();
 
-        return c.json('Successfully added');
+        const db = getDatabase(c);
+        const result = await db.addTodo(data);
+
+        return c.json(result);
     } catch (error) {
         console.error(error);
         return c.json({ error: 'Failed to add todo' }, 500);
     }
 });
 
-// Updating todo
+// Update todo
 router.put('/:id', async (c) => {
-    const todoId = c.req.param('id');
-
     try {
-        const updated = await Todo.findByIdAndUpdate(
-            todoId,
-            await c.req.json(),
-            { new: true }
-        );
+        const id = c.req.param('id');
+        const data = await c.req.json();
+
+        const db = getDatabase(c);
+        const updated = await db.updateTodo(id, data);
 
         if (!updated) {
             return c.json({ error: 'Todo not found' }, 404);
@@ -59,12 +58,13 @@ router.put('/:id', async (c) => {
     }
 });
 
-// Deleting single todo
+// Delete single todo
 router.delete('/:id', async (c) => {
-    const todoId = c.req.param('id');
-
     try {
-        const deleted = await Todo.findByIdAndDelete(todoId);
+        const id = c.req.param('id');
+
+        const db = getDatabase(c);
+        const deleted = await db.deleteTodo(id);
 
         if (!deleted) {
             return c.json({ error: 'Todo not found' }, 404);
@@ -80,16 +80,15 @@ router.delete('/:id', async (c) => {
     }
 });
 
-// Deleting all todos
+// Delete all todos
 router.delete('/', async (c) => {
-    const userEmail = c.req.query('email');
-
     try {
-        await Todo.deleteMany({ email: userEmail });
+        const email = c.req.query('email');
 
-        return c.json({
-            message: 'All todos deleted for user: ' + userEmail
-        });
+        const db = getDatabase(c);
+        const result = await db.deleteAllTodos(email);
+
+        return c.json(result);
     } catch (error) {
         console.error(error);
         return c.json({ error: 'Server error' }, 500);

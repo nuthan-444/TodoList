@@ -44,11 +44,6 @@ export class MongoDBConnection extends DurableObject {
         };
     }
 
-    async getTodos(email) {
-        await this.connect();
-        return await Todo.find({ email });
-    }
-
 
 async signup(name, email, password) {
     await this.connect();
@@ -69,6 +64,44 @@ async signup(name, email, password) {
         status: true,
         message: 'Account Created Successfully.',
         code: 201
+    };
+}
+
+
+async getTodos(email) {
+    await this.connect();
+    return await Todo.find({ email }).lean();
+}
+
+async addTodo(data) {
+    await this.connect();
+    await Todo.create(data);
+    return 'Successfully added';
+}
+
+async updateTodo(id, data) {
+    await this.connect();
+
+    return await Todo.findByIdAndUpdate(
+        id,
+        data,
+        { new: true }
+    ).lean();
+}
+
+async deleteTodo(id) {
+    await this.connect();
+
+    return await Todo.findByIdAndDelete(id).lean();
+}
+
+async deleteAllTodos(email) {
+    await this.connect();
+
+    await Todo.deleteMany({ email });
+
+    return {
+        message: 'All todos deleted for user: ' + email
     };
 }
 
